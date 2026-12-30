@@ -6,3 +6,46 @@
 /* Liquid motion: formas orgánicas que cambian suavemente sin distraer del trabajo. */
 .ambient{border-radius:38% 62% 63% 37% / 41% 44% 56% 59%;animation:liquidFloat 16s ease-in-out infinite alternate,liquidMorph 19s ease-in-out infinite alternate}
 @keyframes liquidMorph{0%{border-radius:38% 62% 63% 37% / 41% 44% 56% 59%}33%{border-radius:56% 44% 39% 61% / 55% 38% 62% 45%}66%{border-radius:42% 58% 54% 46% / 38% 60% 40% 62%}100%{border-radius:63% 37% 45% 55% / 49% 57% 43% 51%}}
+
+/* Escáner móvil de códigos de barras */
+.scan-trigger{display:none;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 11px;border:1px solid #9b8cff55;border-radius:9px;background:#9b8cff15;color:var(--text);font:600 10px 'DM Sans',sans-serif;white-space:nowrap}
+.scan-trigger:hover{border-color:#9b8cffaa;background:#9b8cff24}
+.scan-backdrop{position:fixed;inset:0;z-index:100;background:#030610d9;backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:14px}
+.scan-backdrop.open{display:flex;animation:fadeUp .18s ease}
+.scan-modal{width:min(540px,100%);max-height:min(94vh,850px);overflow:auto;padding:22px;border:1px solid #9b8cff45;border-radius:22px;background:var(--sidebar);box-shadow:0 28px 90px #0009;color:var(--text)}
+.scan-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
+.scan-header h2{font:800 22px Manrope,sans-serif;margin:6px 0 4px}
+.scan-header p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
+.barcode-reader{width:100%;min-height:210px;overflow:hidden;border-radius:15px;border:1px solid var(--border);background:#050912}
+.barcode-reader video{width:100%!important;height:auto!important;max-height:48vh;object-fit:cover;border-radius:15px}
+.barcode-reader img{max-width:100%}
+.scan-status{margin:12px 0;padding:11px 13px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:10px;line-height:1.5;color:var(--muted)}
+.scan-status.error{color:var(--red);border-color:#ff7c9144;background:#ff7c9110}
+.scan-status.success{color:var(--green);border-color:#5bd6ad44;background:#5bd6ad10}
+.scan-controls{display:flex;gap:9px;margin-top:10px}
+.scan-controls .button{flex:1;justify-content:center}
+.manual-code{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.manual-code label,.scan-found label{display:grid;gap:7px;margin:11px 0;color:var(--muted);font-size:10px}
+.manual-code>div{display:flex;gap:8px}
+.manual-code input,.scan-found input,.scan-found select{min-width:0;flex:1;width:100%;height:39px;padding:0 11px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);font-size:12px;outline:none}
+.manual-code input:focus,.scan-found input:focus,.scan-found select:focus{border-color:#9b8cff99;box-shadow:0 0 0 3px #9b8cff15}
+.scan-found{padding:8px 2px 0}
+.scan-match-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;color:var(--green);background:#5bd6ad18;font-size:23px;font-weight:700;margin-bottom:12px}
+.scan-found-copy small{font-size:9px;letter-spacing:1.3px;color:var(--green);font-weight:700}
+.scan-found-copy h3{font:800 19px Manrope,sans-serif;margin:5px 0}
+.scan-found-copy p{font-size:10px;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.scan-stock{margin:16px 0;padding:13px 15px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);font-size:13px;font-weight:700}
+.scan-found form{display:grid;gap:2px}
+.scan-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;margin-top:18px;padding-top:13px;border-top:1px solid var(--border);color:var(--muted-2);font-size:9px;line-height:1.5}
+.scan-footer span:last-child{color:var(--muted)}
+@media(max-width:800px){.top-scan-trigger{display:inline-flex}.scan-backdrop{padding:0;align-items:flex-end}.scan-modal{width:100%;max-height:94dvh;border-radius:22px 22px 0 0;padding:20px 17px calc(18px + env(safe-area-inset-bottom));border-bottom:0}.barcode-reader{min-height:180px}.barcode-reader video{max-height:38vh}.scan-header h2{font-size:20px}}
+@media(max-width:520px){.heading-actions{display:flex;gap:8px}.heading-actions .button{min-width:0;padding:0 10px;font-size:10px}.top-scan-trigger{height:31px;padding:0 8px;font-size:9px}.scan-controls{position:sticky;bottom:0;background:var(--sidebar);padding-top:8px}.manual-code>div .button{padding:0 11px}}
+.scan-unknown{padding:8px 2px 0}
+.scan-unknown-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;color:var(--orange);background:#ffb66e18;font-size:23px;font-weight:800;margin-bottom:12px}
+.scan-unknown .scan-found-copy p{line-height:1.6}
+.scan-unknown .scan-found-copy p strong{color:var(--text);overflow-wrap:anywhere}
+.scan-unknown label{display:grid;gap:7px;margin:18px 0 10px;color:var(--muted);font-size:10px}
+.scan-unknown select{width:100%;height:40px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);font-size:11px}
+.scan-unknown .button:disabled{opacity:.45;cursor:not-allowed}
+.scan-again-link{margin-top:14px;padding:8px 0;border:0;background:none;color:#b4aaff;font-size:10px}
+.barcode-cell{white-space:nowrap;max-width:160px}

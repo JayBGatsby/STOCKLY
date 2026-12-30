@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS products (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   sku TEXT,
+  barcode TEXT,
   category_id TEXT NOT NULL,
   price REAL NOT NULL DEFAULT 0 CHECK(price >= 0),
   stock INTEGER NOT NULL DEFAULT 0 CHECK(stock >= 0),
@@ -16,6 +17,7 @@ CREATE TABLE IF NOT EXISTS products (
   FOREIGN KEY(category_id) REFERENCES categories(id)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_products_sku ON products(sku) WHERE sku IS NOT NULL AND sku <> '';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_products_barcode ON products(barcode) WHERE barcode IS NOT NULL AND barcode <> '';
 CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id);
 CREATE TABLE IF NOT EXISTS movements (
   id TEXT PRIMARY KEY,

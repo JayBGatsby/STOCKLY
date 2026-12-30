@@ -35,11 +35,11 @@ export async function onRequest(context) {
     try {
       const [categories, products, movements] = await Promise.all([
         env.DB.prepare('SELECT id, name FROM categories ORDER BY name').all(),
-        env.DB.prepare('SELECT id, name, sku, category_id AS categoryId, price, stock, min_stock AS minStock, created_at AS createdAt FROM products ORDER BY name').all(),
+        env.DB.prepare('SELECT id, name, sku, barcode, category_id AS categoryId, price, stock, min_stock AS minStock, created_at AS createdAt FROM products ORDER BY name').all(),
         env.DB.prepare('SELECT id, product_id AS productId, type, qty, note, created_at AS createdAt FROM movements ORDER BY created_at DESC LIMIT 500').all()
       ]);
       return json({ categories: categories.results, products: products.results, movements: movements.results, settings: { store: 'Mi negocio', admin: 'Administrador', theme: 'dark' } });
-    } catch (e) { return json({ error: 'No fue posible consultar la base de datos.' }, 500); }
+    } catch (e) { const msg=String(e?.message||''); return json({ error: msg.includes('no such column: barcode') ? 'La base D1 necesita la migración de códigos de barras. Ejecuta migrations/0002_product_barcode.sql una sola vez.' : 'No fue posible consultar la base de datos.' }, 500); }
   }
   if (request.method !== 'POST') return json({ error: 'Método no permitido.' }, 405);
   let body;
@@ -48,8 +48,9 @@ export async function onRequest(context) {
     switch (body.action) {
       case 'upsertProduct': {
         const p = body.product;
-        if (!p || !validId(p.id) || !p.name?.trim() || !validId(p.categoryId) || !Number.isFinite(+p.price) || +p.price < 0 || !Number.isInteger(+p.stock) || +p.stock < 0 || !Number.isInteger(+p.minStock) || +p.minStock < 0) return json({ error: 'Datos de producto inválidos.' }, 400);
-        await env.DB.prepare(`INSERT INTO products (id,name,sku,category_id,price,stock,min_stock,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET name=excluded.name,sku=excluded.sku,category_id=excluded.category_id,price=excluded.price,stock=excluded.stock,min_stock=excluded.min_stock,updated_at=CURRENT_TIMESTAMP`).bind(p.id,p.name.trim(),p.sku||null,p.categoryId,+p.price,+p.stock,+p.minStock,p.createdAt||new Date().toISOString()).run();
+        const barcode = typeof p?.barcode === 'string' ? p.barcode.trim().replace(/\s+/g, '').toUpperCase() : '';
+        if (!p || !validId(p.id) || !p.name?.trim() || !validId(p.categoryId) || !Number.isFinite(+p.price) || +p.price < 0 || !Number.isInteger(+p.stock) || +p.stock < 0 || !Number.isInteger(+p.minStock) || +p.minStock < 0 || barcode.length > 64) return json({ error: 'Datos de producto inválidos.' }, 400);
+        await env.DB.prepare(`INSERT INTO products (id,name,sku,barcode,category_id,price,stock,min_stock,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET name=excluded.name,sku=excluded.sku,barcode=excluded.barcode,category_id=excluded.category_id,price=excluded.price,stock=excluded.stock,min_stock=excluded.min_stock,updated_at=CURRENT_TIMESTAMP`).bind(p.id,p.name.trim(),p.sku||null,barcode||null,p.categoryId,+p.price,+p.stock,+p.minStock,p.createdAt||new Date().toISOString()).run();
         break;
       }
       case 'deleteProduct':
@@ -77,13 +78,14 @@ export async function onRequest(context) {
     }
     const [categories, products, movements] = await Promise.all([
       env.DB.prepare('SELECT id, name FROM categories ORDER BY name').all(),
-      env.DB.prepare('SELECT id, name, sku, category_id AS categoryId, price, stock, min_stock AS minStock, created_at AS createdAt FROM products ORDER BY name').all(),
+      env.DB.prepare('SELECT id, name, sku, barcode, category_id AS categoryId, price, stock, min_stock AS minStock, created_at AS createdAt FROM products ORDER BY name').all(),
       env.DB.prepare('SELECT id, product_id AS productId, type, qty, note, created_at AS createdAt FROM movements ORDER BY created_at DESC LIMIT 500').all()
     ]);
     return json({ state: { categories: categories.results, products: products.results, movements: movements.results } });
   } catch (e) {
     const message = String(e?.message || 'Error interno');
-    if (message.includes('UNIQUE')) return json({ error: 'Ya existe un producto con ese SKU o una categoría con ese nombre.' }, 409);
+    if (message.includes('no such column: barcode')) return json({ error: 'La base D1 necesita la migración de códigos de barras. Ejecuta migrations/0002_product_barcode.sql una sola vez.' }, 500);
+    if (message.includes('UNIQUE')) return json({ error: 'Ya existe un producto con ese SKU/código de barras o una categoría con ese nombre.' }, 409);
     if (message.includes('FOREIGN KEY')) return json({ error: 'No se puede completar: hay productos o movimientos relacionados.' }, 409);
     return json({ error: 'No fue posible guardar los cambios.' }, 500);
   }
