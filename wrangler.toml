@@ -6,4 +6,4 @@ compatibility_date = "2026-12-30"
 # [[d1_databases]]
 # binding = "DB"
 # database_name = "stockly-db"
-# database_id = "PEGA_AQUI_EL_DATABASE_ID"
+# database_id = "dd0e3da5-9bbb-472f-b25c-9671b9d1d8e1"
