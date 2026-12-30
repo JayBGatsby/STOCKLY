@@ -1,0 +1,9 @@
+name = "stockly"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-30"
+
+# Después de crear tu base D1, completa database_id y descomenta el binding:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "stockly-db"
+# database_id = "PEGA_AQUI_EL_DATABASE_ID"
